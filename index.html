@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="author" content="Bagas Normansyah">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automation Summary CAF</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#0d2440;--teal:#0f766e;--amber:#f5a524;--line:#d7e0ea}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "Segoe UI",system-ui,sans-serif;background:#eef2f7;color:#12233a}
+header{background:linear-gradient(120deg,var(--navy),#12486b 60%,var(--teal));color:#fff;padding:36px 20px 88px}
+.hero{max-width:1100px;margin:auto;display:flex;gap:24px;align-items:center;justify-content:space-between}
+h1{margin:0 0 8px;font-size:clamp(28px,4vw,42px);line-height:1.15}header p{margin:0;max-width:600px}header small{display:block;margin-top:8px;color:#bfe3e0}
+.tower{width:120px;flex:none}@media(max-width:640px){.tower{display:none}}
+main{max-width:1100px;margin:-56px auto 0;padding:0 20px 24px}
+.panel{background:#fff;border-radius:14px;padding:22px;box-shadow:0 10px 30px #0d244018;margin-bottom:18px}
+.setup{display:grid;grid-template-columns:300px 1fr;gap:24px}@media(max-width:760px){.setup{grid-template-columns:1fr}}
+h2{font-size:16px;margin:0 0 10px}
+select{width:100%;font:inherit;padding:10px;border:2px solid var(--amber);border-radius:8px;margin-bottom:14px}
+label{display:block;margin:6px 0}
+#drop{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;margin:0;border:2px dashed #7aa5b8;border-radius:12px;background:#f6fafc;cursor:pointer;text-align:center;padding:20px;transition:background .2s,border-color .2s}
+#drop:hover,#drop.over{background:#e3f4f1;border-color:var(--teal)}
+#drop b{font-size:18px}
+.progress{height:6px;background:#e2e8f0;border-radius:9px;margin-top:14px;overflow:hidden}#bar{height:100%;width:0;background:var(--teal);transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.stats div{background:#fff;border-radius:12px;padding:14px 18px;border-left:5px solid var(--teal)}.stats div:last-child{border-color:var(--amber)}
+.stats strong{display:block;font-size:30px;line-height:1.2}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+button{font:600 15px inherit;font-family:inherit;background:var(--teal);color:#fff;border:0;border-radius:8px;padding:11px 24px;cursor:pointer}
+button:disabled{background:#a8b5c4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{overflow:auto;max-height:55vh;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;font-size:13px;white-space:nowrap;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:7px 12px;text-align:left}th{background:var(--navy);color:#fff;position:sticky;top:0}
+tr:nth-child(even) td{background:#f5f8fb}
+#log{color:#92400e;background:#fff7e6;border-radius:8px;padding:10px 14px;white-space:pre-line;margin-bottom:12px;max-height:140px;overflow:auto}#log:empty{display:none}
+footer{text-align:center;font-size:13px;color:#4a6070}
+</style></head><body>
+<header><div class="hero"><div>
+<h1>Automation Summary CAF</h1>
+<p>Summary CAF tak perlu lagi sampai larut. Pilih semua PDF, biar rekapnya selesai untuk Anda.</p>
+<small>File tetap aman, dibaca di komputer ini dan tidak diunggah ke mana pun.</small></div>
+<svg class="tower" viewBox="0 0 100 130" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M30 128L47 8h6l17 120M35 95h30M39 65h22M43 38h14M35 95l26-30M65 95L39 65"/><circle cx="34" cy="38" r="9" fill="#f5a524"/><circle cx="68" cy="65" r="11" fill="#fff"/><path d="M84 50q10 15 0 30M14 25q-8 13 0 26"/></svg>
+</div></header>
+<main>
+<section class="panel setup"><div>
+<h2>1. Isi Project Scope (wajib) dan Vendor</h2>
+<select id="scope" required aria-label="Project Scope"><option value="">Pilih project scope</option><option>P-617</option><option>P-89</option><option>P-292</option><option>P-185</option><option>P-82</option><option>P-104</option></select>
+<label for="vendor"><b>Vendor Name (wajib)</b></label>
+<input type="text" id="vendor" placeholder="Ketik nama vendor, contoh: LTE" autocomplete="on" style="width:100%;font:inherit;padding:10px;border:2px solid var(--amber);border-radius:8px;margin-bottom:14px">
+<label><input type="checkbox" id="latest" checked> Ambil revisi tertinggi saja per site</label>
+<div id="lock"><label for="code"><b>Kode akses (sekali saja di komputer ini)</b></label>
+<input type="password" id="code" style="font:inherit;padding:9px;border:2px solid var(--amber);border-radius:8px;width:190px"> <button id="open">Buka</button></div>
+<div id="dbInfo" style="font-size:13px;color:#4a6070"></div>
+</div><div>
+<h2>2. Masukkan PDF CAF</h2>
+<label id="drop"><b>Tarik PDF ke sini</b><span>atau klik untuk memilih banyak file</span><input id="files" type="file" accept=".pdf" multiple hidden></label>
+<div class="progress"><div id="bar"></div></div>
+</div></section>
+<section class="stats"><div>File dibaca<strong id="sFile">0</strong></div><div>Site<strong id="sSite">0</strong></div><div>Baris summary<strong id="sRow">0</strong></div><div>Catatan cek manual<strong id="sWarn">0</strong></div></section>
+<section class="panel">
+<div class="bar"><h2>3. Periksa dan unduh</h2><button id="save" disabled>Unduh Excel</button></div>
+<div id="status" role="status">Belum ada file.</div><div id="log"></div>
+<div class="wrap"><table id="tbl"></table></div>
+</section>
+<footer>© 2026 Bagas Normansyah. All rights reserved.</footer>
+</main>
+<script id="core">
+const HEAD=["Project Scope","Syskey","Vendor Name","Site ID IOH","NE Name","TLP","Site Id TLP","Unique Site Trigger","caf_submitted","caf_approved","CAF_status","E/R/N Before","E/R/N Action","No Ref CAF","Diameter","Height"];
+const mid=i=>i.x+i.w/2;
+function dmy(t){const m=t.match(/(\d{1,2})[-\/ ]([A-Za-z]{3,}|\d{1,2})[-\/ ](\d{4})/);if(!m)return"";
+  const k={jan:1,feb:2,mar:3,apr:4,may:5,mei:5,jun:6,jul:7,aug:8,agu:8,sep:9,oct:10,okt:10,nov:11,dec:12,des:12};
+  const b=+m[2]||k[m[2].slice(0,3).toLowerCase()];return b?String(m[1]).padStart(2,"0")+"/"+String(b).padStart(2,"0")+"/"+m[3]:""}
+function parseCAF(items){
+  items=items.filter(i=>i.s.trim()).map(i=>({...i,s:i.s.trim()}));
+  const all=items.map(i=>i.s).join(" ");
+  const find=re=>items.find(i=>re.test(i.s));
+  const below=re=>{const l=find(re);if(!l)return"";
+    const c=items.filter(i=>i.p===l.p&&i.y<l.y-3&&i.y>l.y-24&&Math.abs(mid(i)-mid(l))<45).sort((a,b)=>b.y-a.y);
+    return c.length?c[0].s:""};
+  const right=re=>{const l=find(re);if(!l)return"";
+    return items.filter(i=>i.p===l.p&&Math.abs(i.y-l.y)<4&&i.x>l.x+l.w-1).sort((a,b)=>a.x-b.x).map(i=>i.s).join(" ")};
+  const d={isCAF:/Colocation Application Form/i.test(all),tlpId:below(/^Site ID TLP$/i),ioh:below(/^Site ID Isat$/i),
+    ne:below(/^Site Name Isat$/i),tlp:below(/^TLP Name$/i),rev:right(/^Revision$/i),submitted:dmy(right(/^Colo Application Date/i)||(find(/^Colo Application Date/i)||{}).s||""),scope:right(/^PROGRAM$/i).replace(/\s*(Survey Date|Revision|Colo Application Date|Today.s Date).*$/,""),mw:[],warn:[]};
+  // urutan dari atas ke bawah, lintas halaman
+  const pos=i=>i.p*100000-i.y;
+  const sorted=[...items].sort((a,b)=>pos(a)-pos(b));
+  const lines=[];sorted.forEach(i=>{const l=lines[lines.length-1];
+    if(l&&Math.abs(l.pos-pos(i))<3)l.items.push(i);else lines.push({pos:pos(i),items:[i]})});
+  const text=l=>l.items.sort((a,b)=>a.x-b.x).map(i=>i.s).join(" ");
+  const start=lines.find(l=>/MICROWAVE\s+ANTENNAS/i.test(text(l)));
+  d.hasSection=!!start;if(!start)return d;
+  const end=lines.find(l=>l.pos>start.pos&&/OTHER EQUIPMENT|SECTORAL ANTENNAS|Mini CME|SHELTER|RESULT FROM/i.test(text(l)));
+  const sec=sorted.filter(i=>pos(i)>start.pos+2&&(!end||pos(i)<end.pos-2));
+  const col=re=>{const h=sec.find(i=>re.test(i.s));return h?mid(h):null};
+  const cH=col(/^(Antenn?a|Height|Antenn?a Height)$/i),cD=col(/^Dimension/i),cQ=col(/^Quant/i);
+  sec.filter(i=>/^2\.\d{1,2}(\s|$)/.test(i.s)&&(cQ===null||i.x<cQ)).forEach(a=>{
+    const row=sec.filter(i=>i.p===a.p&&Math.abs(i.y-a.y)<6);
+    const near=(c,max)=>{if(c===null)return"";const t=row.filter(i=>/^\d/.test(i.s)&&Math.abs(mid(i)-c)<max).sort((x,y)=>Math.abs(mid(x)-c)-Math.abs(mid(y)-c));return t.length?t[0].s:""};
+    if(!/\bMW\b/.test(text({items:[...row]})))return;
+    const code=(row.find(i=>/^[ENR]$/.test(i.s))||{}).s||"";
+    const num=s=>{const n=parseFloat(s.replace(",","."));return isNaN(n)?"":n};
+    const h=num(near(cH,30)),dia=num(near(cD,45)),q=parseInt(near(cQ,15))||1;
+    if(!code||h===""||dia==="")d.warn.push("baris "+a.s.split(" ")[0]+" tidak lengkap");
+    for(let k=0;k<q;k++)d.mw.push({code,h,dia});
+  });
+  return d;
+}
+const norm=v=>String(v==null?"":v).replace(/\s+/g,"").toUpperCase();
+function buildIndex(a){
+  const want=["tower provider id","ioh id","site name","tower provider"];
+  const h=a.findIndex((r,n)=>n<30&&want.every(w=>r.some(c=>String(c).trim().toLowerCase()===w)));
+  if(h<0)return null;
+  const H=a[h].map(c=>String(c).trim().toLowerCase()),[k,i,n,t]=want.map(w=>H.indexOf(w)),m=new Map();
+  a.slice(h+1).forEach(r=>{const key=norm(r[k]);if(!key)return;
+    if(!m.has(key))m.set(key,[]);
+    const v={ioh:String(r[i]??"").trim(),name:String(r[n]??"").trim(),tlp:String(r[t]??"").trim()},l=m.get(key);
+    if(!l.some(x=>x.ioh===v.ioh&&x.name===v.name&&x.tlp===v.tlp))l.push(v)});
+  return m;
+}
+// jika satu Tower Provider ID punya beberapa site, dibedakan dengan Site ID Isat di CAF
+function lookup(db,d){
+  let c=db.get(norm(d.tlpId))||[];
+  if(!c.length)return{note:"Site ID TLP "+d.tlpId+" tidak ada di database"};
+  if(c.length>1){const same=c.filter(x=>norm(x.ioh)===norm(d.ioh));
+    if(same.length!==1)return{note:"Site ID TLP "+d.tlpId+" punya "+c.length+" data di database: "+c.slice(0,5).map(x=>x.ioh+" "+x.name).join("; ")};
+    c=same}
+  return c[0];
+}
+function buildRows(docs,latest,db,scope,vendor){
+  const warn=[];let list=[];
+  docs.forEach(d=>{
+    if(d.error||!d.isCAF||!d.hasSection){warn.push([d.file,d.error||"Bukan CAF, hasil scan, atau bagian MW tidak ditemukan. Cek manual"]);return}
+    if(!d.tlpId)warn.push([d.file,"Site ID TLP kosong"]);
+    if(!d.rev)warn.push([d.file,"Revision kosong"]);
+    if(!d.submitted)warn.push([d.file,"Colo Application Date kosong atau tidak terbaca"]);
+    d.warn.forEach(w=>warn.push([d.file,w]));list.push(d)});
+  const key=d=>d.tlpId||d.file;
+  if(latest){const best={};list.forEach(d=>{const b=best[key(d)];if(!b||(+d.rev||0)>(+b.rev||0))best[key(d)]=d});
+    list.filter(d=>best[key(d)]!==d).forEach(d=>warn.push([d.file,"Dilewati, ada file lain untuk site ini (revisi "+best[key(d)].rev+")"]));
+    list=list.filter(d=>best[key(d)]===d)}
+  const seen=new Set(),rows=[];
+  list.forEach(d=>{const site=db?lookup(db,d):{};if(site.note)warn.push([d.file,site.note]);
+    (d.mw.length?d.mw:[null]).forEach(m=>{
+    const first=!seen.has(key(d));seen.add(key(d));
+    const rev=/^\d+$/.test(d.rev)?+d.rev:d.rev;
+    rows.push([scope,"",vendor,site.ioh||"",site.name||"",site.tlp||"",d.tlpId,first?scope:"",d.submitted,"",
+      m?"CAF Approved":"No Mw","",m?m.code:"",rev,m?m.dia:"",m?m.h:""])})});
+  return{rows,warn};
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);let docs=[],db=null,out={rows:[],warn:[]};
+async function readPDF(file){
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise,items=[];
+  for(let p=1;p<=pdf.numPages;p++){const c=await(await pdf.getPage(p)).getTextContent();
+    c.items.forEach(i=>items.push({p,s:i.str,x:i.transform[4],y:i.transform[5],w:i.width}))}
+  await pdf.destroy();return items;
+}
+function render(){
+  out=buildRows(docs,$("latest").checked,db,$("scope").value,$("vendor").value.trim());
+  const t=$("tbl");t.textContent="";
+  [HEAD,...out.rows.slice(0,200)].forEach((r,n)=>{const tr=t.insertRow();r.forEach(v=>{const c=document.createElement(n?"td":"th");c.textContent=v;tr.appendChild(c)})});
+  $("status").textContent=docs.length+" file dibaca, "+out.rows.length+" baris, "+out.rows.filter(r=>r[7]).length+" site."+(out.rows.length>200?" Pratinjau 200 baris pertama.":"");
+  $("sFile").textContent=docs.length;$("sSite").textContent=out.rows.filter(r=>r[7]).length;$("sRow").textContent=out.rows.length;$("sWarn").textContent=out.warn.length;
+  $("log").textContent=out.warn.map(w=>w[0]+": "+w[1]).join("\n");
+  $("save").disabled=!$("scope").value||!$("vendor").value.trim()||!db||(!out.rows.length&&!out.warn.length);
+  if(!$("scope").value||!$("vendor").value.trim())$("status").textContent="Lengkapi Project Scope dan Vendor Name agar Excel bisa diunduh.";
+}
+function needScope(){
+  const id=!$("scope").value?"scope":!$("vendor").value.trim()?"vendor":!db?"code":"";
+  if(!id)return false;
+  $("status").textContent=id==="scope"?"Project Scope wajib dipilih sebelum memasukkan PDF.":id==="vendor"?"Vendor Name wajib diisi sebelum memasukkan PDF.":"Masukkan kode akses dulu sebelum memasukkan PDF.";
+  $(id).focus();return true;
+}
+async function run(files){
+  if(needScope())return;
+  if(!window.pdfjsLib||!window.XLSX){$("status").textContent="Komponen gagal dimuat. Sambungkan internet lalu muat ulang halaman.";return}
+  docs=[];$("save").disabled=true;let n=0;
+  for(const f of files){$("status").textContent="Membaca "+(++n)+" dari "+files.length;
+    try{docs.push({file:f.name,...parseCAF(await readPDF(f))})}
+    catch(e){docs.push({file:f.name,error:"PDF tidak bisa dibuka: "+e.message})}
+    $("bar").style.width=(n/files.length*100)+"%"}
+  render();
+}
+$("drop").onclick=e=>{if(needScope())e.preventDefault()};
+async function decryptDB(buf,code){
+  const u=new Uint8Array(buf),base=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u.slice(0,16),iterations:310000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const zip=await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(16,28)},key,u.slice(28));
+  return new Map(await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream("gzip"))).json());
+}
+async function unlock(code){
+  if(!code)return;
+  $("dbInfo").textContent="Membuka database...";
+  let buf;
+  try{const r=await fetch("db.dat",{cache:"no-cache"});if(!r.ok)throw 0;buf=await r.arrayBuffer()}
+  catch(e){$("dbInfo").textContent="File db.dat tidak ditemukan di website.";return}
+  try{db=await decryptDB(buf,code)}
+  catch(e){$("dbInfo").textContent="Kode akses salah.";return}
+  try{localStorage.setItem("cafCode",code)}catch(e){}
+  $("lock").hidden=true;$("dbInfo").textContent="Database site siap.";
+  if(docs.length)render();
+}
+$("open").onclick=()=>unlock($("code").value.trim());
+$("code").onkeydown=e=>{if(e.key==="Enter")unlock($("code").value.trim())};
+try{unlock(localStorage.getItem("cafCode"))}catch(e){}
+$("files").onchange=e=>run([...e.target.files]);
+$("drop").ondragover=e=>{e.preventDefault();$("drop").classList.add("over")};
+$("drop").ondragleave=()=>$("drop").classList.remove("over");
+$("drop").ondrop=e=>{e.preventDefault();$("drop").classList.remove("over");run([...e.dataTransfer.files].filter(f=>/\.pdf$/i.test(f.name)))};
+$("vendor").oninput=()=>docs.length&&render();
+$("latest").onchange=$("scope").onchange=()=>docs.length&&render();
+$("save").onclick=()=>{const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([HEAD,...out.rows]),"Summary CAF");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["File","Catatan"],...out.warn]),"Cek Manual");
+  XLSX.writeFile(wb,"Summary_CAF.xlsx")};
+</script></body></html>
