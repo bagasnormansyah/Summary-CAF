@@ -37,6 +37,8 @@ th,td{border-bottom:1px solid var(--line);padding:7px 12px;text-align:left}th{ba
 tr:nth-child(even) td{background:#f5f8fb}
 #log{color:#92400e;background:#fff7e6;border-radius:8px;padding:10px 14px;white-space:pre-line;margin-bottom:12px;max-height:140px;overflow:auto}#log:empty{display:none}
 footer{text-align:center;font-size:13px;color:#4a6070}
+nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}nav button{background:#fff;color:var(--navy)}nav button[aria-selected=true]{background:var(--amber)}
+textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}
 </style></head><body>
 <header><div class="hero"><div>
 <h1>Automation Summary CAF</h1>
@@ -45,17 +47,19 @@ footer{text-align:center;font-size:13px;color:#4a6070}
 <svg class="tower" viewBox="0 0 100 130" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M30 128L47 8h6l17 120M35 95h30M39 65h22M43 38h14M35 95l26-30M65 95L39 65"/><circle cx="34" cy="38" r="9" fill="#f5a524"/><circle cx="68" cy="65" r="11" fill="#fff"/><path d="M84 50q10 15 0 30M14 25q-8 13 0 26"/></svg>
 </div></header>
 <main>
+<nav role="tablist"><button id="tabSum" role="tab" aria-selected="true">Automation Summary CAF</button><button id="tabCheck" role="tab" aria-selected="false">Validasi Data CAF</button></nav>
+<div id="pageSum">
 <section class="panel setup"><div>
-<h2>1. Project Scope (wajib)</h2>
+<h2>Isi Project Scope</h2>
 <select id="scope" required aria-label="Project Scope"><option value="">Pilih project scope</option><option>P-617</option><option>P-89</option><option>P-292</option><option>P-185</option><option>P-82</option><option>P-104</option></select>
 <label for="vendor"><b>Vendor Name (wajib)</b></label>
 <input type="text" id="vendor" placeholder="Ketik nama vendor, contoh: LTE" autocomplete="on" style="width:100%;font:inherit;padding:10px;border:2px solid var(--amber);border-radius:8px;margin-bottom:14px">
 <label><input type="checkbox" id="latest" checked> Ambil revisi tertinggi saja per site</label>
-<div id="lock"><label for="code"><b>Kode akses</b></label>
+<div id="lock"><label for="code"><b>Kode akses (cukup sekali setiap komputer)</b></label>
 <input type="password" id="code" style="font:inherit;padding:9px;border:2px solid var(--amber);border-radius:8px;width:190px"> <button id="open">Buka</button></div>
 <div id="dbInfo" style="font-size:13px;color:#4a6070"></div>
 </div><div>
-<h2>2. Masukkan PDF CAF</h2>
+<h2>Masukkan PDF CAF</h2>
 <label id="drop"><b>Tarik PDF ke sini</b><span>atau klik untuk memilih banyak file</span><input id="files" type="file" accept=".pdf" multiple hidden></label>
 <div class="progress"><div id="bar"></div></div>
 </div></section>
@@ -65,6 +69,22 @@ footer{text-align:center;font-size:13px;color:#4a6070}
 <div id="status" role="status">Belum ada file.</div><div id="log"></div>
 <div class="wrap"><table id="tbl"></table></div>
 </section>
+</div>
+<div id="pageCheck" hidden>
+<section class="panel">
+<h2>1. Upload summary sebelumnya (bisa lebih dari satu file)</h2>
+<input type="file" id="old" accept=".xlsx,.xlsb,.xls,.csv" multiple>
+<h2 style="margin-top:18px">2. List site yang akan dibuat summary</h2>
+<textarea id="list" rows="6" placeholder="Tempel Site ID TLP atau Site ID IOH, satu per baris"></textarea>
+<label>atau upload file list: <input type="file" id="listFile" accept=".xlsx,.xlsb,.xls,.csv"></label>
+<button id="check">Cek data</button>
+</section>
+<section class="panel">
+<div class="bar"><h2>Hasil validasi</h2><button id="saveCheck" disabled>Unduh hasil</button></div>
+<div id="checkInfo" role="status">Belum ada pengecekan.</div>
+<div class="wrap"><table id="checkTbl"></table></div>
+</section>
+</div>
 <footer>© 2026 Bagas Normansyah. All rights reserved.</footer>
 </main>
 <script id="core">
@@ -217,4 +237,69 @@ $("save").onclick=()=>{const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([HEAD,...out.rows]),"Summary CAF");
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["File","Catatan"],...out.warn]),"Cek Manual");
   XLSX.writeFile(wb,"Summary_CAF.xlsx")};
-</script></body></html>
+</script><script id="check-core">
+const clean=v=>String(v==null?"":v).replace(/\s+/g,"").toUpperCase();
+const lower=r=>r.map(c=>String(c).trim().toLowerCase());
+function readSummary(a,index){
+  const h=a.findIndex((r,n)=>n<20&&lower(r).some(c=>c==="site id tlp"||c==="site id ioh"));
+  if(h<0)return 0;
+  const H=lower(a[h]),col=n=>H.indexOf(n),ids=[col("site id tlp"),col("site id ioh")];
+  let count=0;
+  a.slice(h+1).forEach(r=>{
+    const info=["project scope","vendor name","no ref caf","caf_submitted"].map(n=>col(n)<0?"":String(r[col(n)]??"").trim());
+    let used=false;
+    ids.forEach(i=>{const k=i<0?"":clean(r[i]);if(!k)return;used=true;
+      if(!index.has(k))index.set(k,[new Set(),new Set(),new Set(),new Set()]);
+      info.forEach((v,n)=>v&&index.get(k)[n].add(v))});
+    if(used)count++});
+  return count;
+}
+function listIds(a){
+  const h=a.findIndex((r,n)=>n<20&&lower(r).some(c=>/^site ?id/.test(c)));
+  if(h<0)return a.map(r=>r[0]);
+  const H=lower(a[h]);let i=H.indexOf("site id tlp");if(i<0)i=H.findIndex(c=>/^site ?id/.test(c));
+  return a.slice(h+1).map(r=>r[i]);
+}
+function validate(ids,index){
+  const seen=new Set(),rows=[];
+  ids.forEach(raw=>{const id=String(raw??"").trim(),k=clean(id);if(!k)return;
+    const m=index.get(k),dup=seen.has(k);seen.add(k);
+    rows.push([id,m?"Sudah pernah dibuat":"Belum dibuat",...(m?m.map(x=>[...x].join(", ")):["","","",""]),dup?"Ganda di list":""])});
+  return rows;
+}
+</script>
+<script>
+const CHEAD=["Site ID","Status","Project Scope","Vendor Name","No Ref CAF","caf_submitted","Keterangan"];
+let checked=[];
+function tab(check){$("pageSum").hidden=check;$("pageCheck").hidden=!check;
+  $("tabSum").setAttribute("aria-selected",!check);$("tabCheck").setAttribute("aria-selected",check)}
+$("tabSum").onclick=()=>tab(false);$("tabCheck").onclick=()=>tab(true);
+async function sheets(f){const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+  return wb.SheetNames.map(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:"",raw:false}))}
+function reset(){checked=[];$("checkTbl").textContent="";$("saveCheck").disabled=true;$("checkInfo").textContent="Klik Cek data."}
+$("old").onchange=$("listFile").onchange=$("list").oninput=reset;
+$("check").onclick=async()=>{
+  reset();const info=t=>$("checkInfo").textContent=t;
+  if(!$("old").files.length)return info("Upload summary sebelumnya dulu.");
+  info("Memeriksa...");
+  try{
+    const index=new Map();
+    for(const f of $("old").files){let n=0;(await sheets(f)).forEach(a=>n+=readSummary(a,index));
+      if(!n)return info(f.name+": kolom Site Id TLP atau Site ID IOH tidak ditemukan.")}
+    let ids=$("list").value.split(/[\n,;\t]+/);
+    const f=$("listFile").files[0];
+    if(f)ids=ids.concat(listIds((await sheets(f))[0]));
+    checked=validate(ids,index);
+  }catch(e){return info("File tidak bisa dibaca: "+e.message)}
+  if(!checked.length)return info("List site masih kosong.");
+  [CHEAD,...checked].forEach((r,n)=>{const tr=$("checkTbl").insertRow();r.forEach(v=>{const c=document.createElement(n?"td":"th");c.textContent=v;tr.appendChild(c)})});
+  const done=checked.filter(r=>r[1]==="Sudah pernah dibuat").length;
+  info(checked.length+" site dicek: "+done+" sudah pernah dibuat, "+(checked.length-done)+" belum.");
+  $("saveCheck").disabled=false;
+};
+$("saveCheck").onclick=()=>{const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([CHEAD,...checked]),"Validasi");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["Site ID"],...checked.filter(r=>r[1]==="Belum dibuat"&&!r[6]).map(r=>[r[0]])]),"Belum Dibuat");
+  XLSX.writeFile(wb,"Validasi_CAF.xlsx")};
+</script>
+</body></html>
