@@ -46,8 +46,10 @@ footer{text-align:center;font-size:13px;color:#4a6070}
 </div></header>
 <main>
 <section class="panel setup"><div>
-<h2>1. Pilih Project Scope (wajib)</h2>
+<h2>1. Isi Project Scope (wajib) dan Vendor</h2>
 <select id="scope" required aria-label="Project Scope"><option value="">Pilih project scope</option><option>P-617</option><option>P-89</option><option>P-292</option><option>P-185</option><option>P-82</option><option>P-104</option></select>
+<label for="vendor"><b>Vendor Name (wajib)</b></label>
+<input type="text" id="vendor" placeholder="Ketik nama vendor, contoh: LTE" autocomplete="on" style="width:100%;font:inherit;padding:10px;border:2px solid var(--amber);border-radius:8px;margin-bottom:14px">
 <label><input type="checkbox" id="latest" checked> Ambil revisi tertinggi saja per site</label>
 <label><input type="checkbox" id="extra"> Isi Site ID IOH, NE Name, dan TLP</label>
 </div><div>
@@ -104,7 +106,7 @@ function parseCAF(items){
   });
   return d;
 }
-function buildRows(docs,latest,extra,scope){
+function buildRows(docs,latest,extra,scope,vendor){
   const warn=[];let list=[];
   docs.forEach(d=>{
     if(d.error||!d.isCAF||!d.hasSection){warn.push([d.file,d.error||"Bukan CAF, hasil scan, atau bagian MW tidak ditemukan. Cek manual"]);return}
@@ -120,7 +122,7 @@ function buildRows(docs,latest,extra,scope){
   list.forEach(d=>(d.mw.length?d.mw:[null]).forEach(m=>{
     const first=!seen.has(key(d));seen.add(key(d));
     const rev=/^\d+$/.test(d.rev)?+d.rev:d.rev;
-    rows.push([scope,"","LTE",extra?d.ioh:"",extra?d.ne:"",extra?d.tlp:"",d.tlpId,first?scope:"",d.submitted,"",
+    rows.push([scope,"",vendor,extra?d.ioh:"",extra?d.ne:"",extra?d.tlp:"",d.tlpId,first?scope:"",d.submitted,"",
       m?"CAF Approved":"No Mw","",m?m.code:"",rev,m?m.dia:"",m?m.h:""])}));
   return{rows,warn};
 }
@@ -134,19 +136,20 @@ async function readPDF(file){
   await pdf.destroy();return items;
 }
 function render(){
-  out=buildRows(docs,$("latest").checked,$("extra").checked,$("scope").value);
+  out=buildRows(docs,$("latest").checked,$("extra").checked,$("scope").value,$("vendor").value.trim());
   const t=$("tbl");t.textContent="";
   [HEAD,...out.rows.slice(0,200)].forEach((r,n)=>{const tr=t.insertRow();r.forEach(v=>{const c=document.createElement(n?"td":"th");c.textContent=v;tr.appendChild(c)})});
   $("status").textContent=docs.length+" file dibaca, "+out.rows.length+" baris, "+out.rows.filter(r=>r[7]).length+" site."+(out.rows.length>200?" Pratinjau 200 baris pertama.":"");
   $("sFile").textContent=docs.length;$("sSite").textContent=out.rows.filter(r=>r[7]).length;$("sRow").textContent=out.rows.length;$("sWarn").textContent=out.warn.length;
   $("log").textContent=out.warn.map(w=>w[0]+": "+w[1]).join("\n");
-  $("save").disabled=!$("scope").value||(!out.rows.length&&!out.warn.length);
-  if(!$("scope").value)$("status").textContent="Pilih Project Scope dulu agar Excel bisa diunduh.";
+  $("save").disabled=!$("scope").value||!$("vendor").value.trim()||(!out.rows.length&&!out.warn.length);
+  if(!$("scope").value||!$("vendor").value.trim())$("status").textContent="Lengkapi Project Scope dan Vendor Name agar Excel bisa diunduh.";
 }
 function needScope(){
-  if($("scope").value)return false;
-  $("status").textContent="Project Scope wajib dipilih sebelum memasukkan PDF.";
-  $("scope").focus();return true;
+  const id=!$("scope").value?"scope":!$("vendor").value.trim()?"vendor":"";
+  if(!id)return false;
+  $("status").textContent=id==="scope"?"Project Scope wajib dipilih sebelum memasukkan PDF.":"Vendor Name wajib diisi sebelum memasukkan PDF.";
+  $(id).focus();return true;
 }
 async function run(files){
   if(needScope())return;
@@ -163,6 +166,7 @@ $("files").onchange=e=>run([...e.target.files]);
 $("drop").ondragover=e=>{e.preventDefault();$("drop").classList.add("over")};
 $("drop").ondragleave=()=>$("drop").classList.remove("over");
 $("drop").ondrop=e=>{e.preventDefault();$("drop").classList.remove("over");run([...e.dataTransfer.files].filter(f=>/\.pdf$/i.test(f.name)))};
+$("vendor").oninput=()=>docs.length&&render();
 $("latest").onchange=$("extra").onchange=$("scope").onchange=()=>docs.length&&render();
 $("save").onclick=()=>{const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([HEAD,...out.rows]),"Summary CAF");
