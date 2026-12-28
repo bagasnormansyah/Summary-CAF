@@ -69,7 +69,7 @@ input[type=file]{font:inherit;margin:4px 0}
 <nav role="tablist"><button id="tabSum" role="tab" aria-selected="true">Automation Summary CAF</button><button id="tabCheck" role="tab" aria-selected="false">Validasi Data CAF</button></nav>
 <div id="pageSum">
 <section class="panel setup"><div>
-<h2>1. Isi Project Scope (wajib) dan Vendor</h2>
+<h2>Isi Project Scope (wajib)</h2>
 <select id="scope" required aria-label="Project Scope"><option value="">Pilih project scope</option><option>P-617</option><option>P-89</option><option>P-292</option><option>P-185</option><option>P-82</option><option>P-104</option></select>
 <label for="vendor"><b>Vendor Name (wajib)</b></label>
 <input type="text" id="vendor" placeholder="Ketik nama vendor, contoh: LTE" autocomplete="on" style="width:100%;font:inherit;padding:10px;border:2px solid var(--amber);border-radius:8px;margin-bottom:14px">
@@ -78,22 +78,22 @@ input[type=file]{font:inherit;margin:4px 0}
 <input type="password" id="code" style="font:inherit;padding:9px;border:2px solid var(--amber);border-radius:8px;width:190px"> <button id="open">Buka</button></div>
 <div id="dbInfo" style="font-size:13px;color:#4a6070"></div>
 </div><div>
-<h2>2. Masukkan PDF CAF</h2>
+<h2>Uploud PDF CAF</h2>
 <label id="drop"><b>Tarik PDF ke sini</b><span>atau klik untuk memilih banyak file</span><input id="files" type="file" accept=".pdf" multiple hidden></label>
 <div class="progress"><div id="bar"></div></div>
 </div></section>
 <section class="stats"><div>File dibaca<strong id="sFile">0</strong></div><div>Site<strong id="sSite">0</strong></div><div>Baris summary<strong id="sRow">0</strong></div><div>Catatan cek manual<strong id="sWarn">0</strong></div></section>
 <section class="panel">
-<div class="bar"><h2>3. Periksa dan unduh</h2><button id="save" disabled>Unduh Excel</button></div>
+<div class="bar"><h2>List Summary</h2><button id="save" disabled>Unduh Excel</button></div>
 <div id="status" role="status">Belum ada file.</div><div id="log"></div>
 <div class="wrap"><table id="tbl"></table></div>
 </section>
 </div>
 <div id="pageCheck" hidden>
 <section class="panel">
-<h2>1. Upload summary sebelumnya (boleh lebih dari satu file)</h2>
+<h2>Upload summary sebelumnya (bisa lebih dari satu file)</h2>
 <input type="file" id="old" accept=".xlsx,.xlsb,.xls,.csv" multiple>
-<h2 style="margin-top:18px">2. List site yang akan dibuat summary</h2>
+<h2 style="margin-top:18px">List site yang akan dibuat summary</h2>
 <textarea id="list" rows="6" placeholder="Tempel Site ID TLP atau Site ID IOH, satu per baris"></textarea>
 <label>atau upload file list: <input type="file" id="listFile" accept=".xlsx,.xlsb,.xls,.csv"></label>
 <button id="check">Cek data</button>
