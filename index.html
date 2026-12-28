@@ -7,67 +7,121 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--navy:#0d2440;--teal:#0f766e;--amber:#f5a524;--line:#d7e0ea}
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.55 "Segoe UI",system-ui,sans-serif;background:#eef2f7;color:#12233a}
-header{background:linear-gradient(120deg,var(--navy),#12486b 60%,var(--teal));color:#fff;padding:36px 20px 88px}
-.hero{max-width:1100px;margin:auto;display:flex;gap:24px;align-items:center;justify-content:space-between}
-h1{margin:0 0 8px;font-size:clamp(28px,4vw,42px);line-height:1.15}header p{margin:0;max-width:600px}header small{display:block;margin-top:8px;color:#bfe3e0}
-.tower{width:120px;flex:none}@media(max-width:640px){.tower{display:none}}
-main{max-width:1100px;margin:-56px auto 0;padding:0 20px 24px}
-.panel{background:#fff;border-radius:14px;padding:22px;box-shadow:0 10px 30px #0d244018;margin-bottom:18px}
-.setup{display:grid;grid-template-columns:300px 1fr;gap:24px}@media(max-width:760px){.setup{grid-template-columns:1fr}}
-h2{font-size:16px;margin:0 0 10px}
-select{width:100%;font:inherit;padding:10px;border:2px solid var(--amber);border-radius:8px;margin-bottom:14px}
-label{display:block;margin:6px 0}
-#drop{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;margin:0;border:2px dashed #7aa5b8;border-radius:12px;background:#f6fafc;cursor:pointer;text-align:center;padding:20px;transition:background .2s,border-color .2s}
-#drop:hover,#drop.over{background:#e3f4f1;border-color:var(--teal)}
-#drop b{font-size:18px}
-.progress{height:6px;background:#e2e8f0;border-radius:9px;margin-top:14px;overflow:hidden}#bar{height:100%;width:0;background:var(--teal);transition:width .2s}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
-.stats div{background:#fff;border-radius:12px;padding:14px 18px;border-left:5px solid var(--teal)}.stats div:last-child{border-color:var(--amber)}
-.stats strong{display:block;font-size:30px;line-height:1.2}
-.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
-button{font:600 15px inherit;font-family:inherit;background:var(--teal);color:#fff;border:0;border-radius:8px;padding:11px 24px;cursor:pointer}
-button:disabled{background:#a8b5c4;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.wrap{overflow:auto;max-height:55vh;border:1px solid var(--line);border-radius:8px}
-table{border-collapse:collapse;font-size:13px;white-space:nowrap;width:100%}
-th,td{border-bottom:1px solid var(--line);padding:7px 12px;text-align:left}th{background:var(--navy);color:#fff;position:sticky;top:0}
-tr:nth-child(even) td{background:#f5f8fb}
-#log{color:#92400e;background:#fff7e6;border-radius:8px;padding:10px 14px;white-space:pre-line;margin-bottom:12px;max-height:140px;overflow:auto}#log:empty{display:none}
-footer{text-align:center;font-size:13px;color:#4a6070}
-nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}nav button{background:#fff;color:var(--navy)}nav button[aria-selected=true]{background:var(--amber)}
-textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}
-body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-input,textarea{-webkit-user-select:text;user-select:text}
-/* layout desktop lebar penuh */
-.hero,main{max-width:none}
-.hero{padding:0 clamp(0px,2vw,32px)}
-main{padding:0 clamp(16px,3vw,56px) 24px}
-button{font-size:15px;font-weight:600}
-nav button{padding:12px 28px}
-input[type=file]{font:inherit;margin:4px 0}
-@media(min-width:1000px){
-  .setup{grid-template-columns:380px 1fr}
-  .stats{grid-template-columns:repeat(4,1fr)}
-  .wrap{max-height:65vh}
-  #drop{min-height:240px}
-  #pageCheck:not([hidden]){display:grid;grid-template-columns:minmax(360px,460px) minmax(0,1fr);gap:18px;align-items:stretch}
-  #pageCheck .panel{min-width:0;min-height:520px}
-}
-.invalid{border-color:#dc2626!important;background:#fef2f2;outline-color:#dc2626!important}
-.wrap,.wrap *,#log,#checkInfo{-webkit-user-select:text;user-select:text}
+:root{--navy:#0b2257;--blue:#1247c9;--line:#e3e9f5;--muted:#5b6785;--soft:#f6f8fd;--amber:#f59e0b;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:#fff}
+body{margin:0;font:14px/1.6 Inter,"Segoe UI",system-ui,sans-serif;color:var(--navy);background:#fff;-webkit-user-select:none;user-select:none}
+input,textarea,.wrap,.wrap *,#log,#checkInfo{-webkit-user-select:text;user-select:text}
+.box{max-width:1200px;margin:auto;padding:0 24px}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top .box{display:flex;align-items:center;gap:20px;min-height:72px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;line-height:1.15;margin-right:auto}.brand small{display:block;font-size:11px;letter-spacing:.34em;color:var(--blue)}
+nav{display:flex;gap:6px}
+button{font-family:inherit;font-size:14px;font-weight:600;background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:8px;padding:10px 20px;cursor:pointer}
+button:hover:not(:disabled){background:#0d379f}button:disabled{background:#c5cede;border-color:#c5cede;cursor:not-allowed}
+button.ghost{background:#fff;color:var(--navy);border-color:#b9c6e6}button.ghost:hover{background:var(--soft)!important}
+nav button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--navy);padding:8px 12px}
+nav button:hover:not(:disabled){background:none;color:var(--blue)}
+nav button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+header{background:linear-gradient(100deg,#fff 40%,#e8f0ff)}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-top:36px;padding-bottom:28px}
+h1{margin:0 0 14px;font-size:clamp(30px,4.2vw,48px);line-height:1.15;letter-spacing:-.02em;max-width:560px}
+header p{margin:0 0 6px;max-width:520px;font-size:16px;color:#33415f}header small{color:var(--muted)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+.feat{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;font-weight:600}.feat span::before{content:"✓";display:inline-block;width:22px;height:22px;margin-right:8px;text-align:center;line-height:20px;border:1.5px solid var(--blue);border-radius:7px;color:var(--blue)}
+.tower{width:230px;flex:none;overflow:visible;margin-right:6%}@media(max-width:760px){.tower{display:none}}
+main{background:var(--soft);padding:36px 0 20px;scroll-margin-top:72px}
+.title{display:flex;gap:16px;align-items:flex-start;margin:0 0 18px}
+.title i{font-style:normal;font-weight:700;background:var(--blue);color:#fff;border-radius:8px;padding:6px 11px}
+.title em{display:block;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue)}
+.title b{font-size:22px;line-height:1.3}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(16,43,110,.07);padding:24px;margin-bottom:28px}
+h2{margin:0 0 12px;font-size:15px}
+.setup,.checkgrid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:30px}@media(max-width:860px){.setup,.checkgrid{grid-template-columns:1fr}}
+label{display:block;margin:8px 0}
+select,textarea,input[type=text],input[type=password]{font:inherit;color:var(--navy);background:#fff;border:1px solid #c9d4ec!important;border-radius:8px!important;padding:10px 12px}
+select,textarea{width:100%}select{margin-bottom:10px}
+input[type=file]{font:inherit;color:var(--muted)}
+input[type=file]::file-selector-button{font:inherit;color:var(--blue);background:#fff;border:1px solid #b9c6e6;border-radius:8px;padding:7px 14px;margin-right:10px;cursor:pointer}
+.invalid{border-color:#dc2626!important;background:#fef2f2!important}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:210px;height:calc(100% - 52px);margin:0;border:1.5px dashed #9db3e8;border-radius:12px;background:var(--soft);cursor:pointer;text-align:center;padding:20px}
+#drop:hover,#drop.over{border-color:var(--blue);background:#eaf1ff}#drop b{font-size:17px}#drop span,#dbInfo{color:var(--muted)}
+.progress{height:4px;background:var(--line);border-radius:4px;margin-top:12px;overflow:hidden}#bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:28px;border-radius:14px;background:linear-gradient(110deg,#0a1f55,#1247c9);color:#fff;padding:20px 0}
+.stats.three{grid-template-columns:repeat(3,1fr)}@media(max-width:720px){.stats,.stats.three{grid-template-columns:repeat(2,1fr);gap:16px}}
+.stats div{text-align:center;border-left:1px solid rgba(255,255,255,.18);font-size:13px;color:#d5e0ff}.stats div:first-child{border-left:0}
+.stats strong{display:block;font-size:32px;color:#fff;line-height:1.3}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.bar h2{margin:0}
+#status,#checkInfo{color:var(--muted);margin-bottom:10px}
+#log{color:#92400e;background:#fff7e6;border-radius:8px;padding:10px 14px;white-space:pre-line;margin-bottom:10px;max-height:140px;overflow:auto}#log:empty{display:none}
+.wrap{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:#eaf0fd}tr:hover td{background:var(--soft)}
+footer{background:#08183f;color:#c3d0f0;font-size:13px;padding:26px 0;text-align:center}
+.beacon,.signal{animation:blink 1.4s ease-in-out infinite}@keyframes blink{50%{opacity:.35}}
+.climber{animation:climb 12s linear infinite alternate}@keyframes climb{to{transform:translateY(-145px)}}
+.legA,.legB,.armA,.armB{animation:step .9s ease-in-out infinite alternate}.legA,.armB{animation-delay:-.9s}@keyframes step{to{transform:translateY(-6px)}}
+.wrench{transform-origin:123px 71px;animation:turn .7s ease-in-out infinite alternate}@keyframes turn{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tower *{animation:none!important}}
+/* latar menara transparan */
+header{background:linear-gradient(90deg,rgba(255,255,255,.92) 25%,rgba(255,255,255,.35) 60%,rgba(232,240,255,.25)),url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDQzMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNYXggc2xpY2UiPjxyZWN0IHg9IjAiIHk9IjM3MCIgd2lkdGg9IjM3IiBoZWlnaHQ9IjYwIiBmaWxsPSIjMTI0N2M5IiBvcGFjaXR5PSIuMTAiLz48cmVjdCB4PSI0NiIgeT0iMzg3IiB3aWR0aD0iNTEiIGhlaWdodD0iNDMiIGZpbGw9IiMxMjQ3YzkiIG9wYWNpdHk9Ii4xMCIvPjxyZWN0IHg9IjkyIiB5PSIzNTAiIHdpZHRoPSI0MyIgaGVpZ2h0PSI4MCIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iMTM4IiB5PSIzODEiIHdpZHRoPSIzMCIgaGVpZ2h0PSI0OSIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iMTg0IiB5PSIzOTIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIzOCIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iMjMwIiB5PSIzNDkiIHdpZHRoPSI0NSIgaGVpZ2h0PSI4MSIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iMjc2IiB5PSIzNjMiIHdpZHRoPSI1MiIgaGVpZ2h0PSI2NyIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iMzIyIiB5PSIzOTMiIHdpZHRoPSIzNSIgaGVpZ2h0PSIzNyIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iMzY4IiB5PSIzMzQiIHdpZHRoPSI0NSIgaGVpZ2h0PSI5NiIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iNDE0IiB5PSIzNTQiIHdpZHRoPSIzNiIgaGVpZ2h0PSI3NiIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iNDYwIiB5PSIzNzgiIHdpZHRoPSIzMSIgaGVpZ2h0PSI1MiIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iNTA2IiB5PSIzNjciIHdpZHRoPSIzNCIgaGVpZ2h0PSI2MyIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iNTUyIiB5PSIzOTciIHdpZHRoPSI0OCIgaGVpZ2h0PSIzMyIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iNTk4IiB5PSIzNjciIHdpZHRoPSIzNiIgaGVpZ2h0PSI2MyIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iNjQ0IiB5PSIzNzYiIHdpZHRoPSIzMyIgaGVpZ2h0PSI1NCIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iNjkwIiB5PSIzNjEiIHdpZHRoPSIzNyIgaGVpZ2h0PSI2OSIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iNzM2IiB5PSIzMjAiIHdpZHRoPSI1MSIgaGVpZ2h0PSIxMTAiIGZpbGw9IiMxMjQ3YzkiIG9wYWNpdHk9Ii4xMCIvPjxyZWN0IHg9Ijc4MiIgeT0iMzUzIiB3aWR0aD0iMzAiIGhlaWdodD0iNzciIGZpbGw9IiMxMjQ3YzkiIG9wYWNpdHk9Ii4xMCIvPjxyZWN0IHg9IjgyOCIgeT0iMzIzIiB3aWR0aD0iMzgiIGhlaWdodD0iMTA3IiBmaWxsPSIjMTI0N2M5IiBvcGFjaXR5PSIuMTAiLz48cmVjdCB4PSI4NzQiIHk9IjM1MSIgd2lkdGg9IjQ0IiBoZWlnaHQ9Ijc5IiBmaWxsPSIjMTI0N2M5IiBvcGFjaXR5PSIuMTAiLz48cmVjdCB4PSI5MjAiIHk9IjM2OSIgd2lkdGg9IjMzIiBoZWlnaHQ9IjYxIiBmaWxsPSIjMTI0N2M5IiBvcGFjaXR5PSIuMTAiLz48cmVjdCB4PSI5NjYiIHk9IjM2OSIgd2lkdGg9IjQzIiBoZWlnaHQ9IjYxIiBmaWxsPSIjMTI0N2M5IiBvcGFjaXR5PSIuMTAiLz48cmVjdCB4PSIxMDEyIiB5PSIzNjUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI2NSIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iMTA1OCIgeT0iMzMwIiB3aWR0aD0iMzciIGhlaWdodD0iMTAwIiBmaWxsPSIjMTI0N2M5IiBvcGFjaXR5PSIuMTAiLz48cmVjdCB4PSIxMTA0IiB5PSI0MDAiIHdpZHRoPSIzNyIgaGVpZ2h0PSIzMCIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iMTE1MCIgeT0iMzI3IiB3aWR0aD0iNTAiIGhlaWdodD0iMTAzIiBmaWxsPSIjMTI0N2M5IiBvcGFjaXR5PSIuMTAiLz48cmVjdCB4PSIxMTk2IiB5PSIzNjEiIHdpZHRoPSI1MiIgaGVpZ2h0PSI2OSIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iMTI0MiIgeT0iMzM1IiB3aWR0aD0iMzQiIGhlaWdodD0iOTUiIGZpbGw9IiMxMjQ3YzkiIG9wYWNpdHk9Ii4xMCIvPjxyZWN0IHg9IjEyODgiIHk9IjM0OCIgd2lkdGg9IjQxIiBoZWlnaHQ9IjgyIiBmaWxsPSIjMTI0N2M5IiBvcGFjaXR5PSIuMTAiLz48cmVjdCB4PSIxMzM0IiB5PSIzMjQiIHdpZHRoPSIzNyIgaGVpZ2h0PSIxMDYiIGZpbGw9IiMxMjQ3YzkiIG9wYWNpdHk9Ii4xMCIvPjxyZWN0IHg9IjEzODAiIHk9IjM0NSIgd2lkdGg9IjQyIiBoZWlnaHQ9Ijg1IiBmaWxsPSIjMTI0N2M5IiBvcGFjaXR5PSIuMTAiLz48cmVjdCB4PSIxNDI2IiB5PSIzODAiIHdpZHRoPSIzNSIgaGVpZ2h0PSI1MCIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHJlY3QgeD0iMTQ3MiIgeT0iMzYxIiB3aWR0aD0iMzYiIGhlaWdodD0iNjkiIGZpbGw9IiMxMjQ3YzkiIG9wYWNpdHk9Ii4xMCIvPjxyZWN0IHg9IjE1MTgiIHk9IjM5NSIgd2lkdGg9IjMwIiBoZWlnaHQ9IjM1IiBmaWxsPSIjMTI0N2M5IiBvcGFjaXR5PSIuMTAiLz48cmVjdCB4PSIxNTY0IiB5PSIzOTUiIHdpZHRoPSI0MiIgaGVpZ2h0PSIzNSIgZmlsbD0iIzEyNDdjOSIgb3BhY2l0eT0iLjEwIi8+PHBhdGggZD0iTTAgNDAwUTMwMCAzMzAgNjQwIDM4NVQxMjAwIDM3MFQxNjAwIDM1MFY0MzBIMFoiIGZpbGw9IiMxMjQ3YzkiIG9wYWNpdHk9Ii4xMCIvPjxwYXRoIGQ9Ik0wIDQyNVE0MjAgMzcwIDgyMCA0MTBUMTYwMCAzOTVWNDMwSDBaIiBmaWxsPSIjMGIyMjU3IiBvcGFjaXR5PSIuMTIiLz48ZyBzdHJva2U9IiMxMjQ3YzkiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iMC4yMiI+PHBhdGggZD0iTTc1MiAxNDBMNzQ3IDE3N003NjggMTQwTDc3MyAxNzdNNzUyIDE0MEw3NzMgMTc3TTc2OCAxNDBMNzQ3IDE3N003NDcgMTc3SDc3M003NDcgMTc3TDc0MSAyMTRNNzczIDE3N0w3NzkgMjE0TTc0NyAxNzdMNzc5IDIxNE03NzMgMTc3TDc0MSAyMTRNNzQxIDIxNEg3NzlNNzQxIDIxNEw3MzYgMjUxTTc3OSAyMTRMNzg0IDI1MU03NDEgMjE0TDc4NCAyNTFNNzc5IDIxNEw3MzYgMjUxTTczNiAyNTFINzg0TTczNiAyNTFMNzMxIDI4OU03ODQgMjUxTDc4OSAyODlNNzM2IDI1MUw3ODkgMjg5TTc4NCAyNTFMNzMxIDI4OU03MzEgMjg5SDc4OU03MzEgMjg5TDcyNiAzMjZNNzg5IDI4OUw3OTQgMzI2TTczMSAyODlMNzk0IDMyNk03ODkgMjg5TDcyNiAzMjZNNzI2IDMyNkg3OTRNNzI2IDMyNkw3MjAgMzYzTTc5NCAzMjZMODAwIDM2M003MjYgMzI2TDgwMCAzNjNNNzk0IDMyNkw3MjAgMzYzTTcyMCAzNjNIODAwTTcyMCAzNjNMNzE1IDQwME04MDAgMzYzTDgwNSA0MDBNNzIwIDM2M0w4MDUgNDAwTTgwMCAzNjNMNzE1IDQwME03MTUgNDAwSDgwNU03NjAgMTQwdi0yNCIvPjxlbGxpcHNlIGN4PSI3NDQiIGN5PSIxOTciIHJ4PSI5IiByeT0iMTQiIGZpbGw9IiNmZmYiLz48ZWxsaXBzZSBjeD0iNzgwIiBjeT0iMjM0IiByeD0iMTEiIHJ5PSIxNiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik03NDkgMTA1YTE2IDE2IDAgMCAwIDAgMjJNNzcxIDEwNWExNiAxNiAwIDAgMSAwIDIyIi8+PHBhdGggZD0iTTc0MCA5NmEyOCAyOCAwIDAgMCAwIDM5TTc4MCA5NmEyOCAyOCAwIDAgMSAwIDM5Ii8+PHBhdGggZD0iTTczMiA4OGE0MCA0MCAwIDAgMCAwIDU2TTc4OCA4OGE0MCA0MCAwIDAgMSAwIDU2Ii8+PC9nPjxnIHN0cm9rZT0iIzEyNDdjOSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBvcGFjaXR5PSIwLjE2Ij48cGF0aCBkPSJNOTI1IDIyNUw5MjEgMjQ5TTkzNSAyMjVMOTM5IDI0OU05MjUgMjI1TDkzOSAyNDlNOTM1IDIyNUw5MjEgMjQ5TTkyMSAyNDlIOTM5TTkyMSAyNDlMOTE4IDI3NE05MzkgMjQ5TDk0MiAyNzRNOTIxIDI0OUw5NDIgMjc0TTkzOSAyNDlMOTE4IDI3NE05MTggMjc0SDk0Mk05MTggMjc0TDkxNCAyOThNOTQyIDI3NEw5NDYgMjk4TTkxOCAyNzRMOTQ2IDI5OE05NDIgMjc0TDkxNCAyOThNOTE0IDI5OEg5NDZNOTE0IDI5OEw5MTEgMzIyTTk0NiAyOThMOTQ5IDMyMk05MTQgMjk4TDk0OSAzMjJNOTQ2IDI5OEw5MTEgMzIyTTkxMSAzMjJIOTQ5TTkxMSAzMjJMOTA3IDM0Nk05NDkgMzIyTDk1MyAzNDZNOTExIDMyMkw5NTMgMzQ2TTk0OSAzMjJMOTA3IDM0Nk05MDcgMzQ2SDk1M005MDcgMzQ2TDkwNCAzNzFNOTUzIDM0Nkw5NTYgMzcxTTkwNyAzNDZMOTU2IDM3MU05NTMgMzQ2TDkwNCAzNzFNOTA0IDM3MUg5NTZNOTA0IDM3MUw5MDAgMzk1TTk1NiAzNzFMOTYwIDM5NU05MDQgMzcxTDk2MCAzOTVNOTU2IDM3MUw5MDAgMzk1TTkwMCAzOTVIOTYwTTkzMCAyMjV2LTI0Ii8+PGVsbGlwc2UgY3g9IjkxOSIgY3k9IjI2MiIgcng9IjkiIHJ5PSIxNCIgZmlsbD0iI2ZmZiIvPjxlbGxpcHNlIGN4PSI5NDMiIGN5PSIyODYiIHJ4PSIxMSIgcnk9IjE2IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTkxOSAxOTBhMTYgMTYgMCAwIDAgMCAyMk05NDEgMTkwYTE2IDE2IDAgMCAxIDAgMjIiLz48cGF0aCBkPSJNOTEwIDE4MWEyOCAyOCAwIDAgMCAwIDM5TTk1MCAxODFhMjggMjggMCAwIDEgMCAzOSIvPjxwYXRoIGQ9Ik05MDIgMTczYTQwIDQwIDAgMCAwIDAgNTZNOTU4IDE3M2E0MCA0MCAwIDAgMSAwIDU2Ii8+PC9nPjxnIHN0cm9rZT0iIzEyNDdjOSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBvcGFjaXR5PSIwLjI2Ij48cGF0aCBkPSJNMTM5MCA3NUwxMzg0IDExOU0xNDEwIDc1TDE0MTYgMTE5TTEzOTAgNzVMMTQxNiAxMTlNMTQxMCA3NUwxMzg0IDExOU0xMzg0IDExOUgxNDE2TTEzODQgMTE5TDEzNzcgMTY0TTE0MTYgMTE5TDE0MjMgMTY0TTEzODQgMTE5TDE0MjMgMTY0TTE0MTYgMTE5TDEzNzcgMTY0TTEzNzcgMTY0SDE0MjNNMTM3NyAxNjRMMTM3MSAyMDhNMTQyMyAxNjRMMTQyOSAyMDhNMTM3NyAxNjRMMTQyOSAyMDhNMTQyMyAxNjRMMTM3MSAyMDhNMTM3MSAyMDhIMTQyOU0xMzcxIDIwOEwxMzY0IDI1Mk0xNDI5IDIwOEwxNDM2IDI1Mk0xMzcxIDIwOEwxNDM2IDI1Mk0xNDI5IDIwOEwxMzY0IDI1Mk0xMzY0IDI1MkgxNDM2TTEzNjQgMjUyTDEzNTggMjk2TTE0MzYgMjUyTDE0NDIgMjk2TTEzNjQgMjUyTDE0NDIgMjk2TTE0MzYgMjUyTDEzNTggMjk2TTEzNTggMjk2SDE0NDJNMTM1OCAyOTZMMTM1MSAzNDFNMTQ0MiAyOTZMMTQ0OSAzNDFNMTM1OCAyOTZMMTQ0OSAzNDFNMTQ0MiAyOTZMMTM1MSAzNDFNMTM1MSAzNDFIMTQ0OU0xMzUxIDM0MUwxMzQ1IDM4NU0xNDQ5IDM0MUwxNDU1IDM4NU0xMzUxIDM0MUwxNDU1IDM4NU0xNDQ5IDM0MUwxMzQ1IDM4NU0xMzQ1IDM4NUgxNDU1TTE0MDAgNzV2LTI0Ii8+PGVsbGlwc2UgY3g9IjEzODAiIGN5PSIxNDMiIHJ4PSI5IiByeT0iMTQiIGZpbGw9IiNmZmYiLz48ZWxsaXBzZSBjeD0iMTQyNCIgY3k9IjE4NyIgcng9IjExIiByeT0iMTYiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMTM4OSA0MGExNiAxNiAwIDAgMCAwIDIyTTE0MTEgNDBhMTYgMTYgMCAwIDEgMCAyMiIvPjxwYXRoIGQ9Ik0xMzgwIDMxYTI4IDI4IDAgMCAwIDAgMzlNMTQyMCAzMWEyOCAyOCAwIDAgMSAwIDM5Ii8+PHBhdGggZD0iTTEzNzIgMjNhNDAgNDAgMCAwIDAgMCA1Nk0xNDI4IDIzYTQwIDQwIDAgMCAxIDAgNTYiLz48L2c+PGcgc3Ryb2tlPSIjMTI0N2M5IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuMTgiPjxwYXRoIGQ9Ik0xNTM0IDE5MEwxNTMwIDIxOU0xNTQ2IDE5MEwxNTUwIDIxOU0xNTM0IDE5MEwxNTUwIDIxOU0xNTQ2IDE5MEwxNTMwIDIxOU0xNTMwIDIxOUgxNTUwTTE1MzAgMjE5TDE1MjYgMjQ3TTE1NTAgMjE5TDE1NTQgMjQ3TTE1MzAgMjE5TDE1NTQgMjQ3TTE1NTAgMjE5TDE1MjYgMjQ3TTE1MjYgMjQ3SDE1NTRNMTUyNiAyNDdMMTUyMSAyNzZNMTU1NCAyNDdMMTU1OSAyNzZNMTUyNiAyNDdMMTU1OSAyNzZNMTU1NCAyNDdMMTUyMSAyNzZNMTUyMSAyNzZIMTU1OU0xNTIxIDI3NkwxNTE3IDMwNE0xNTU5IDI3NkwxNTYzIDMwNE0xNTIxIDI3NkwxNTYzIDMwNE0xNTU5IDI3NkwxNTE3IDMwNE0xNTE3IDMwNEgxNTYzTTE1MTcgMzA0TDE1MTMgMzMzTTE1NjMgMzA0TDE1NjcgMzMzTTE1MTcgMzA0TDE1NjcgMzMzTTE1NjMgMzA0TDE1MTMgMzMzTTE1MTMgMzMzSDE1NjdNMTUxMyAzMzNMMTUwOSAzNjFNMTU2NyAzMzNMMTU3MSAzNjFNMTUxMyAzMzNMMTU3MSAzNjFNMTU2NyAzMzNMMTUwOSAzNjFNMTUwOSAzNjFIMTU3MU0xNTA5IDM2MUwxNTA1IDM5ME0xNTcxIDM2MUwxNTc1IDM5ME0xNTA5IDM2MUwxNTc1IDM5ME0xNTcxIDM2MUwxNTA1IDM5ME0xNTA1IDM5MEgxNTc1TTE1NDAgMTkwdi0yNCIvPjxlbGxpcHNlIGN4PSIxNTI3IiBjeT0iMjM0IiByeD0iOSIgcnk9IjE0IiBmaWxsPSIjZmZmIi8+PGVsbGlwc2UgY3g9IjE1NTUiIGN5PSIyNjIiIHJ4PSIxMSIgcnk9IjE2IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTE1MjkgMTU1YTE2IDE2IDAgMCAwIDAgMjJNMTU1MSAxNTVhMTYgMTYgMCAwIDEgMCAyMiIvPjxwYXRoIGQ9Ik0xNTIwIDE0NmEyOCAyOCAwIDAgMCAwIDM5TTE1NjAgMTQ2YTI4IDI4IDAgMCAxIDAgMzkiLz48cGF0aCBkPSJNMTUxMiAxMzhhNDAgNDAgMCAwIDAgMCA1Nk0xNTY4IDEzOGE0MCA0MCAwIDAgMSAwIDU2Ii8+PC9nPjwvc3ZnPg==") center bottom/cover no-repeat,linear-gradient(#f4f8ff,#dbe8ff)}
+.top{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* respons saat kursor diarahkan dan diklik */
+button,select,#drop,.feat span,.stats div,input[type=file]::file-selector-button{transition:transform .18s ease,box-shadow .18s ease,background-color .18s}
+button:not(:disabled):hover,.feat span:hover,.stats div:hover{transform:translateY(-4px)}
+button:not(:disabled):hover{box-shadow:0 10px 20px rgba(18,71,201,.28)}
+nav button:not(:disabled):hover{box-shadow:none}
+button:not(:disabled):active{transform:translateY(0) scale(.96);box-shadow:none}
+#drop:hover,#drop.over,select:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(18,71,201,.16)}
+input[type=file]::file-selector-button:hover{transform:translateY(-2px);box-shadow:0 6px 12px rgba(18,71,201,.2)}
+button{cursor:pointer}
+@media(prefers-reduced-motion:reduce){button,select,#drop,.feat span,.stats div{transition:none;transform:none!important}}
+/* ringkasan bernuansa lembut */
+.stats{background:#fff;border:1px solid var(--line);color:var(--navy);box-shadow:0 8px 28px rgba(16,43,110,.07)}
+.stats div{color:var(--muted);border-left-color:var(--line)}
+.stats strong{color:var(--blue)}
+.hero{padding-top:48px;padding-bottom:40px}
+.checkgrid{grid-template-columns:1fr 1fr;align-items:stretch}
+@media(max-width:860px){.checkgrid{grid-template-columns:1fr}}
+.checkgrid>div{display:flex;flex-direction:column}
+label.zone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:180px;margin:0;padding:20px;text-align:center;border:1.5px dashed #9db3e8;border-radius:12px;background:var(--soft);cursor:pointer;overflow-wrap:anywhere;transition:transform .18s,box-shadow .18s,background-color .18s}
+label.zone b{font-size:17px}label.zone span{color:var(--muted)}
+label.zone:hover,label.zone.over{border-color:var(--blue);background:#eaf1ff;transform:translateY(-3px);box-shadow:0 10px 24px rgba(18,71,201,.16)}
+label.zone.filled{border-style:solid;border-color:var(--blue)}
 </style></head><body>
-<header><div class="hero"><div>
+<div class="top"><div class="box"><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#1247c9" stroke-width="3" aria-hidden="true"><path d="M7 32L17 6l10 26M11 23h12"/><path d="M9 9q-4 5 0 10M25 9q4 5 0 10"/></svg><div>AUTOMATION<small>SUMMARY CAF</small></div></div>
+<nav role="tablist"><button id="tabSum" role="tab" aria-selected="true">Summary CAF</button><button id="tabCheck" role="tab" aria-selected="false">Validasi Data CAF</button></nav></div></div>
+<header><div class="box hero"><div>
 <h1>Automation Summary CAF</h1>
 <p>Summary CAF tak perlu lagi sampai larut. Pilih semua PDF, biar rekapnya selesai untuk Anda.</p>
-<small>File tetap aman, dibaca di komputer ini dan tidak diunggah ke mana pun.</small></div>
-<svg class="tower" viewBox="0 0 100 130" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M30 128L47 8h6l17 120M35 95h30M39 65h22M43 38h14M35 95l26-30M65 95L39 65"/><circle cx="34" cy="38" r="9" fill="#f5a524"/><circle cx="68" cy="65" r="11" fill="#fff"/><path d="M84 50q10 15 0 30M14 25q-8 13 0 26"/></svg>
-</div></header>
-<main>
-<nav role="tablist"><button id="tabSum" role="tab" aria-selected="true">Automation Summary CAF</button><button id="tabCheck" role="tab" aria-selected="false">Validasi Data CAF</button></nav>
+<small>File tetap aman, dibaca di komputer ini dan tidak diunggah ke mana pun.</small>
+</div>
+<svg class="tower" viewBox="0 0 200 260" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Menara telekomunikasi dengan pekerja sedang memanjat">
+<g stroke-width="3"><path stroke="#e5484d" d="M92 30L87 62M108 30L113 62"/><path stroke="#e5484d" stroke-width="1.3" d="M92 30L113 62M108 30L87 62M87 62H113"/><path stroke="#94a3b8" d="M87 62L82 96M113 62L118 96"/><path stroke="#94a3b8" stroke-width="1.3" d="M87 62L118 96M113 62L82 96M82 96H118"/><path stroke="#e5484d" d="M82 96L76 132M118 96L124 132"/><path stroke="#e5484d" stroke-width="1.3" d="M82 96L124 132M118 96L76 132M76 132H124"/><path stroke="#94a3b8" d="M76 132L70 170M124 132L130 170"/><path stroke="#94a3b8" stroke-width="1.3" d="M76 132L130 170M124 132L70 170M70 170H130"/><path stroke="#e5484d" d="M70 170L64 210M130 170L136 210"/><path stroke="#e5484d" stroke-width="1.3" d="M70 170L136 210M130 170L64 210M64 210H136"/><path stroke="#94a3b8" d="M64 210L58 250M136 210L142 250"/><path stroke="#94a3b8" stroke-width="1.3" d="M64 210L142 250M136 210L58 250M58 250H142"/></g>
+<path stroke="#cbd5e1" stroke-width="1" d="M95 34V250M105 34V250M95 40h10M95 49h10M95 58h10M95 67h10M95 76h10M95 85h10M95 94h10M95 103h10M95 112h10M95 121h10M95 130h10M95 139h10M95 148h10M95 157h10M95 166h10M95 175h10M95 184h10M95 193h10M95 202h10M95 211h10M95 220h10M95 229h10M95 238h10M95 247h10"/>
+<path stroke="#e2e8f0" stroke-width="3" d="M100 30V8M72 62h56M76 58v8M124 58v8"/>
+<g fill="#e2e8f0" stroke="#64748b"><rect x="70" y="30" width="8" height="30" rx="2"/><rect x="122" y="30" width="8" height="30" rx="2"/><rect x="96" y="14" width="8" height="24" rx="2"/></g>
+<g fill="#f8fafc" stroke="#94a3b8" stroke-width="2"><ellipse cx="70" cy="108" rx="11" ry="17"/><ellipse cx="134" cy="142" rx="13" ry="19"/></g>
+<path stroke="#94a3b8" stroke-width="3" d="M81 108h8M121 142h-9"/>
+<circle class="beacon" cx="100" cy="7" r="5" fill="#ff3b30"/>
+<g class="signal" stroke="#1247c9" stroke-width="2"><path d="M54 94q-10 14 0 28M44 87q-17 21 0 42M153 126q11 16 0 32M163 119q18 23 0 46"/></g>
+<g class="climber">
+<g stroke="#1e3a5f" stroke-width="5"><path class="legA" d="M97 222l-9 8 4 12"/><path class="legB" d="M103 222l9 5-4 11"/></g>
+<path stroke="#f97316" stroke-width="10" d="M100 205v16"/><path stroke="#fde047" stroke-width="2" d="M96 213h8"/>
+<g stroke="#f97316" stroke-width="4"><path class="armA" d="M97 206l-10-4 6-13"/><path class="armB" d="M103 206l10 1-5-10"/></g>
+<circle cx="100" cy="196" r="5" fill="#f1c27d"/><path fill="#facc15" d="M93 195a7 7 0 0 1 14 0z"/>
+</g>
+<path stroke="#94a3b8" stroke-width="3" d="M112 96h26M136 96V82M112 82h26"/>
+<g><path stroke="#1e3a5f" stroke-width="5" d="M124 82l-8 4v9M126 82l6 6-2 8"/><path stroke="#f97316" stroke-width="9" d="M125 68v13"/>
+<g class="wrench"><path stroke="#f97316" stroke-width="4" d="M123 71l-11 3"/><path stroke="#e2e8f0" stroke-width="3" d="M112 74l-5-5"/></g>
+<circle cx="125" cy="60" r="5" fill="#f1c27d"/><path fill="#fff" stroke="#64748b" stroke-width="1" d="M118 59a7 7 0 0 1 14 0z"/></g>
+<path stroke="#94a3b8" stroke-width="3" d="M20 251h160"/>
+</svg></div></header>
+<main id="kerja"><div class="box">
+
 <div id="pageSum">
+<div class="title"><i>01</i><div><em>REKAP OTOMATIS</em><b>Buat Summary dari PDF CAF</b></div></div>
+
 <section class="panel setup"><div>
 <h2>Isi Project Scope (wajib)</h2>
 <select id="scope" required aria-label="Project Scope"><option value="">Pilih project scope</option><option>P-617</option><option>P-89</option><option>P-292</option><option>P-185</option><option>P-82</option><option>P-104</option></select>
@@ -90,22 +144,29 @@ input[type=file]{font:inherit;margin:4px 0}
 </section>
 </div>
 <div id="pageCheck" hidden>
+<div class="title"><i>02</i><div><em>VALIDASI DATA</em><b>Cek Site yang Sudah Pernah Dibuat</b></div></div>
+
 <section class="panel">
-<h2>Upload summary sebelumnya (bisa lebih dari satu file)</h2>
-<input type="file" id="old" accept=".xlsx,.xlsb,.xls,.csv" multiple>
-<h2 style="margin-top:18px">List site yang akan dibuat summary</h2>
-<textarea id="list" rows="6" placeholder="Tempel Site ID TLP atau Site ID IOH, satu per baris"></textarea>
-<label>atau upload file list: <input type="file" id="listFile" accept=".xlsx,.xlsb,.xls,.csv"></label>
-<button id="check">Cek data</button>
+<div class="checkgrid">
+<div><h2>Summary sebelumnya (bisa lebih dari satu file)</h2>
+<label class="zone" data-for="old"><b>Tarik file summary ke sini</b><span>atau klik untuk memilih file Excel / CSV</span><input type="file" id="old" accept=".xlsx,.xlsb,.xls,.csv" multiple hidden></label></div>
+<div><h2>List site yang akan dibuat summary</h2>
+<label class="zone" data-for="listFile"><b>Tarik file list site ke sini</b><span>atau klik untuk memilih file Excel / CSV</span><input type="file" id="listFile" accept=".xlsx,.xlsb,.xls,.csv" hidden></label></div>
+</div>
+<label for="list" style="margin-top:18px"><b>Atau tempel Site ID langsung</b></label>
+<textarea id="list" rows="3" placeholder="Tempel Site ID TLP atau Site ID IOH, satu per baris"></textarea>
+<div style="text-align:center;margin-top:14px"><button id="check">Cek data</button></div>
 </section>
+<section class="stats three"><div>Site dicek<strong id="cAll">0</strong></div><div>Sudah pernah dibuat<strong id="cDone">0</strong></div><div>Belum dibuat<strong id="cNew">0</strong></div></section>
 <section class="panel">
 <div class="bar"><h2>Hasil validasi</h2><button id="saveCheck" disabled>Unduh hasil</button></div>
 <div id="checkInfo" role="status">Belum ada pengecekan.</div>
 <div class="wrap"><table id="checkTbl"></table></div>
 </section>
 </div>
+
+</div></main>
 <footer>© 2026 Bagas Normansyah. All rights reserved.</footer>
-</main>
 <script id="core">
 const HEAD=["Project Scope","Syskey","Vendor Name","Site ID IOH","NE Name","TLP","Site Id TLP","Unique Site Trigger","caf_submitted","caf_approved","CAF_status","E/R/N Before","E/R/N Action","No Ref CAF","Diameter","Height"];
 const mid=i=>i.x+i.w/2;
@@ -285,22 +346,24 @@ function listIds(a){
   return a.slice(h+1).map(r=>r[i]);
 }
 function validate(ids,index){
-  const seen=new Set(),rows=[];
+  const seen=new Map();
   ids.forEach(raw=>{const id=String(raw??"").trim(),k=clean(id);if(!k)return;
-    const m=index.get(k),dup=seen.has(k);seen.add(k);
-    rows.push([id,m?"Sudah pernah dibuat":"Belum dibuat",...(m?m.map(x=>[...x].join(", ")):["","","",""]),dup?"Ganda di list":""])});
-  return rows;
+    if(seen.has(k)){seen.get(k).n++;return}
+    const m=index.get(k);
+    seen.set(k,{n:1,row:[id,m?"Sudah pernah dibuat":"Belum dibuat",...(m?m.map(x=>[...x].join(", ")):["","","",""])]})});
+  return[...seen.values()].map(v=>[...v.row,v.n>1?"Muncul "+v.n+" kali di list":""]);
 }
 </script>
 <script>
 const CHEAD=["Site ID","Status","Project Scope","Vendor Name","No Ref CAF","caf_submitted","Keterangan"];
 let checked=[];
 function tab(check){$("pageSum").hidden=check;$("pageCheck").hidden=!check;
+  document.querySelectorAll(".cta [data-go]").forEach(b=>b.classList.toggle("ghost",(b.dataset.go==="check")!==check));
   $("tabSum").setAttribute("aria-selected",!check);$("tabCheck").setAttribute("aria-selected",check)}
 $("tabSum").onclick=()=>tab(false);$("tabCheck").onclick=()=>tab(true);
 async function sheets(f){const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
   return wb.SheetNames.map(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:"",raw:false}))}
-function reset(){checked=[];$("checkTbl").textContent="";$("saveCheck").disabled=true;$("checkInfo").textContent="Klik Cek data."}
+function reset(){checked=[];["cAll","cDone","cNew"].forEach(i=>$(i).textContent=0);$("checkTbl").textContent="";$("saveCheck").disabled=true;$("checkInfo").textContent="Klik Cek data."}
 $("old").onchange=$("listFile").onchange=$("list").oninput=reset;
 $("check").onclick=async()=>{
   reset();const info=t=>$("checkInfo").textContent=t;
@@ -318,17 +381,36 @@ $("check").onclick=async()=>{
   if(!checked.length)return info("List site masih kosong.");
   [CHEAD,...checked].forEach((r,n)=>{const tr=$("checkTbl").insertRow();r.forEach(v=>{const c=document.createElement(n?"td":"th");c.textContent=v;tr.appendChild(c)})});
   const done=checked.filter(r=>r[1]==="Sudah pernah dibuat").length;
+  $("cAll").textContent=checked.length;$("cDone").textContent=done;$("cNew").textContent=checked.length-done;
   info(checked.length+" site dicek: "+done+" sudah pernah dibuat, "+(checked.length-done)+" belum.");
   $("saveCheck").disabled=false;
 };
 $("saveCheck").onclick=()=>{const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([CHEAD,...checked]),"Validasi");
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["Site ID"],...checked.filter(r=>r[1]==="Belum dibuat"&&!r[6]).map(r=>[r[0]])]),"Belum Dibuat");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["Site ID"],...checked.filter(r=>r[1]==="Belum dibuat").map(r=>[r[0]])]),"Belum Dibuat");
   XLSX.writeFile(wb,"Validasi_CAF.xlsx")};
 </script>
 <script id="nocopy">
 ["copy","cut","contextmenu","selectstart","dragstart"].forEach(t=>document.addEventListener(t,e=>{
   const el=e.target instanceof Element?e.target:e.target.parentElement;
   if(!(el&&el.closest("input,textarea,.wrap,#log,#checkInfo")))e.preventDefault()}));
+</script>
+<script>
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{tab(b.dataset.go==="check");$("kerja").scrollIntoView()});
+</script>
+<script>
+document.querySelectorAll("label.zone").forEach(z=>{
+  const input=$(z.dataset.for),title=z.querySelector("b"),sub=z.querySelector("span"),t0=title.textContent,s0=sub.textContent;
+  const show=()=>{const f=[...input.files];z.classList.toggle("filled",!!f.length);
+    title.textContent=f.length?f.length+" file dipilih":t0;sub.textContent=f.length?f.map(x=>x.name).join(", "):s0};
+  input.addEventListener("change",show);
+  z.ondragover=e=>{e.preventDefault();z.classList.add("over")};
+  z.ondragleave=()=>z.classList.remove("over");
+  z.ondrop=e=>{e.preventDefault();z.classList.remove("over");
+    const ok=[...e.dataTransfer.files].filter(f=>/\.(xlsx|xlsb|xls|csv)$/i.test(f.name));
+    if(!ok.length){sub.textContent="Hanya file Excel atau CSV.";return}
+    const dt=new DataTransfer();(input.multiple?ok:ok.slice(0,1)).forEach(f=>dt.items.add(f));
+    input.files=dt.files;input.dispatchEvent(new Event("change"))};
+});
 </script>
 </body></html>
